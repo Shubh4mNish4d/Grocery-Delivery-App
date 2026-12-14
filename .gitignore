@@ -1,4 +1,4 @@
-assets/
+src/assets/
 node_modules/
 .pnp
 .pnp.js
