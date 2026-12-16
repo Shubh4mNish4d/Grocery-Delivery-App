@@ -8,7 +8,7 @@ export const upload = multer({storage : multer.memoryStorage()});
 
 
 productRouter.post("/", upload.single("image"),createProduct);
-productRouter.get("/:id",protect, getProductDetails);
+productRouter.get("/:id", getProductDetails);
 productRouter.get("/", getProducts);
 productRouter.delete("/:id", productRouter)
 

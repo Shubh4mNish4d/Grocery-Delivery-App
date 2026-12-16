@@ -33,7 +33,7 @@ const HomeProducts = () => {
    
           <div className="grid md:grid-cols-5 gap-4">
 
-            {products?.map((product)=>  <ProductCard product={product}></ProductCard>)}
+            {products?.map((product)=>  <ProductCard key={product.id} product={product}></ProductCard>)}
           </div>
        </div>
   )

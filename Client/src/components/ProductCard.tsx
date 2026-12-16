@@ -12,11 +12,13 @@ const ProductCard = ({product}:{product:Product}) => {
     
     function handleToCart(product:Product){
        const findItem =  cart.find((item:Product)=>item.id === product.id);
-       if(findItem){
-            dispatch(updateItemQty({id:product.id, operator : "+"}))
-       }else{
-            dispatch(addToCart(product))
-       } 
+
+        if(!findItem){
+            dispatch(addToCart(product));
+        }
+        else if(findItem.quantity < 10){
+            dispatch(updateItemQty({id:product.id, operator : "+"}));
+        }
     }
 
 
@@ -42,7 +44,7 @@ const ProductCard = ({product}:{product:Product}) => {
                 <div className="flex items-center gap-1 truncate">
                     <span className="text-base font-medium">₹{product.price}</span>
                     <span className="text-xs text-app-text-light block">/{product.unit}</span>
-                    <span className="text-xs text-app-text-light line-through ml-1.5">₹{product.originalPrice}</span>
+                    <span className="text-xs text-app-text-light line-through ml-1.5">₹{product.orignalPrice}</span>
                 </div>
                 <button onClick={(e)=>{e.stopPropagation(); handleToCart(product); dispatch(setCartOpen(true))}} className="size-7 rounded-full bg-app-orange text-white flex-center shrink-0 hover:bg-app-orange-dark transition-colors active:scale-95">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-plus size-3.5" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>

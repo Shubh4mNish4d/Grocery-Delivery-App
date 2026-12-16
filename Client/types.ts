@@ -4,7 +4,7 @@ export interface Product {
     name: string;
     description: string;
     price: number;
-    originalPrice: number;
+    orignalPrice: number;
     image: string;
     category: string;
     unit: string;

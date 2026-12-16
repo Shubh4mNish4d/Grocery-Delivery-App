@@ -17,6 +17,13 @@ import type { Product } from "../../types";
             localStorage.setItem("CART", JSON.stringify(state.cart));
         },
 
+        addToCartWithQty : function(state, action){
+
+            const {product, qauntity}:{product:Product , qauntity:number} = action.payload;
+            state.cart.push({...product,quantity:Number(qauntity)});
+            localStorage.setItem("CART", JSON.stringify(state.cart));
+        },
+
         updateItemQty : function(state,action){
 
             const {id, operator} = action.payload;
@@ -48,5 +55,5 @@ import type { Product } from "../../types";
 })
 
 
-export const {setCartOpen,addToCart,updateItemQty,deleteCart} = cartSlice.actions;
+export const {setCartOpen,addToCart,updateItemQty,deleteCart, addToCartWithQty} = cartSlice.actions;
 export default cartSlice.reducer;

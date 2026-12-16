@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import db from "../db/db";
 import { uploadImage } from "../services/imageUpload.service";
+import { QueryError, QueryResult } from "mysql2";
 
 export async function createProduct(req:Request, res:Response){
     
@@ -57,9 +58,14 @@ export async function getProductDetails(req:Request, res:Response) {
 
     const sql = "SELECT * FROM products WHERE id = ?"
 
-    db.query(sql,[id], function(err, result){
-        if(err) throw err;
-        console.log(result);
+    db.query(sql,[id], function(err, result:any){
+        if(err){
+            console.error(err);
+            return res.status(404).json({error : "Product not found"})
+        }
+        
+        const [product] = result;
+        return res.status(200).json({success: true,product : product})
     });
 
 };
