@@ -4,11 +4,10 @@ node_modules/
 .pnp.js
 
 # Environment variables (keep secrets out of Git)
-Client/.env
-Backend/.env
-.env
-.env.local
-.env.*.local
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
 
 # Logs
 logs/
