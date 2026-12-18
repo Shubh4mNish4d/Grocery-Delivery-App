@@ -39,18 +39,67 @@ export async function createProduct(req:Request, res:Response){
 }
 
 export async function getProducts(req:Request, res:Response) {
-    
-    const sql = "SELECT * FROM products ORDER BY updatedAt DESC"
 
-    db.query(sql, function(err, result){
-        if(err) throw err;
+    const { category, minRange, maxRange, sort } = req.query;
+
+    if (minRange !== undefined && maxRange !== undefined && Number(minRange) > Number(maxRange)) {
+        return res.status(409).json({ error: "Min range is greater than Max range!" });
+    }
+
+    let sql = `SELECT * FROM products`;
+    let conditions = [];
+    let params = [];
+
+    // Category filter
+    if (category) {
+        conditions.push("category = ?");
+        params.push(category);
+    }
+
+    // Minimum price filter
+    if (minRange) {
+        conditions.push("price >= ?");
+        params.push(Number(minRange));
+    }
+
+    // Maximum price filter
+    if (maxRange) {
+        conditions.push("price <= ?");
+        params.push(Number(maxRange));
+    }
+
+    // Append WHERE conditions
+    if (conditions.length > 0) {
+        sql += ` WHERE ${conditions.join(" AND ")}`;
+    }
+
+    // Sorting
+    const sortOptions = {
+        price_asc: "price ASC",
+        price_desc: "price DESC",
+        name: "name ASC"
+    };
+
+    sql += ` ORDER BY ${sortOptions[sort] || "updatedAt DESC"}`;
+
+    console.log(sql);
+    console.log(params);
+
+    // Execute query
+    db.query(sql, params, function (err, result) {
+        if (err) {
+            return res.status(500).json({
+                success: false,
+                message: "Database query failed"
+            });
+        }
 
         return res.status(200).json({
-            "success" : true,
-            "products" : result
-        })
+            success: true,
+            products: result
+        });
     });
-
+ 
 };
 
 export async function getProductDetails(req:Request, res:Response) {
