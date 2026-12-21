@@ -6,6 +6,8 @@ import {
 
 
 import api from "../api/axios";
+import axios from "axios";
+import toast from "react-hot-toast";
 
 export interface User {
     id: number;
@@ -44,15 +46,23 @@ export const loginUser = createAsyncThunk(
         credentials: {
             email: string;
             password: string;
-        }
+        },{rejectWithValue}
     ) => {
 
-        const response = await api.post(
-            "/auth/login",
-            credentials
-        );
+       try{
+            const response = await api.post(
+                "/auth/login",
+                credentials
+            );
 
-        return response.data;
+            return response.data;
+       }
+       catch(err){
+             if (axios.isAxiosError(err)) {
+                return rejectWithValue(err.response?.data?.error ?? err.message);
+            }
+            return rejectWithValue('Login failed');
+       }
 
     }
 
@@ -69,14 +79,22 @@ export const registerUser = createAsyncThunk(
         name: string;
         email: string;
         password: string;
-    }) => {
+    },{rejectWithValue}) => {
+        try{
+             const response = await api.post(
+                "/auth/register",
+                data
+            );
 
-        const response = await api.post(
-            "/auth/register",
-            data
-        );
-
-        return response.data;
+            return response.data;
+        }
+        catch(err){
+             if (axios.isAxiosError(err)) {
+                return rejectWithValue(err.response?.data?.error ?? err.message);
+            }
+            return rejectWithValue('Login failed');
+        }
+       
 
     }
 
@@ -124,7 +142,7 @@ export const logout = createAsyncThunk(
 
     async () => {
 
-        await api.post("/auth/logout");
+        await api.get("/auth/logout");
 
     }
 
@@ -184,23 +202,46 @@ const authSlice = createSlice({
 
                 state.isAuthenticated = true;
 
+                toast.success(action.payload.message)
+
             })
 
-            .addCase(loginUser.rejected, (state) => {
-
+            .addCase(loginUser.rejected, (state,action) => {
                 state.loading = false;
-
+                toast.error(action.payload as string);
             })
 
 
             // REGISTER
 
-            .addCase(registerUser.fulfilled, () => {
+            .addCase(registerUser.fulfilled, (state, action) => {
 
-                // Registration does not automatically log in.
+                state.loading = false;
+
+                state.user = action.payload.user;
+
+                state.accessToken = action.payload.accessToken;
+
+                state.isAuthenticated = true;
+
+                toast.success(action.payload.message)
 
             })
 
+            .addCase(registerUser.pending, (state, action) => {
+
+                //  toast.success(action.payload.message);
+                state.loading = true;
+
+            })
+
+            .addCase(registerUser.rejected, (state, action) => {
+
+                 state.loading = false;
+                toast.error(action.payload as string);
+
+            })
+            
 
             // INITIALIZE
 

@@ -19,8 +19,7 @@ const AdminCreateProducts = () => {
       form.reset();
 
     }catch(err:any){
-      console.dir(err)
-      toast.error(err.response.data.message || err.message || "Create product failed!")
+      toast.error(err.response?.data?.error || err.message || "Create product failed!")
     }finally{
       setLoading(false)
     }

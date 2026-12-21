@@ -1,15 +1,8 @@
 import axios from "axios";
 import { logoutUser, setAccessToken } from "../store/userSlice";
+import { store } from "../store/store";
 
 
-let getAccessToken: () => string | null = () => null;
-let dispatchAction:any;
-
-export const injectStore = (store:any) => {
-    getAccessToken = () => store.getState().user.accessToken;
-
-    dispatchAction = store.dispatch;
-};
 
 const api = axios.create({
     baseURL: "http://localhost:3000/api",
@@ -18,7 +11,7 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
 
-    const token = getAccessToken();
+    const token = store.getState().auth.accessToken;
 
     if (token) {
         config.headers.Authorization = `Bearer ${token}`;
@@ -66,7 +59,7 @@ api.interceptors.response.use(
 
                         const newToken = response.data.accessToken;
 
-                        dispatchAction(setAccessToken(newToken));
+                        store.dispatch(setAccessToken(newToken));
 
                         return newToken;
 
@@ -87,7 +80,7 @@ api.interceptors.response.use(
 
             } catch (refreshError) {
 
-                dispatchAction(logoutUser());
+                store.dispatch(logoutUser())
 
                 return Promise.reject(refreshError);
 

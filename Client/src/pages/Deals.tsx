@@ -17,7 +17,7 @@ const Deals = () => {
     api.get("/product/flash-deals").then(({data})=>{
       setProducts(data.products)
     }).catch((err:any)=>{
-      toast.error(err.response.data.error || err.error || "Fetch products failed!")
+      toast.error(err.response?.data?.error || err.message || "Fetch products failed!")
     }).finally(()=>{
       setLoading(false)
     })

@@ -52,7 +52,7 @@ export async function login (req:Request, res:Response){
             return res.status(200).json({
                 "success":true,
                 "message" : 
-                "Login successfully",
+                "Login successfully.",
                 "user":
                     {name :user.name,
                     address : user.address || null,
@@ -79,16 +79,16 @@ export async function register(req:Request, res:Response){
 
             const hashed = await bcrypt.hash(password, 10);
 
-            db.query("INSERT INTO users (name, email, password) VALUES (?,?,?)",[name, email, hashed], async function (err, result) {
+            db.query("INSERT INTO users (name, email, password) VALUES (?,?,?)",[name, email, hashed], async function (err, result:ResultSetHeader) {
 
                 if(err) throw err;
 
-                const userId = (result as ResultSetHeader).insertId;
+                const userId =  result.insertId;
 
-                db.query("SELECT email, id, name, adresses FROM users where id = ?",[userId],async function(err,result:any){
+                db.query("SELECT email, id, name, adresses FROM users WHERE id = ?",[userId],async function(err,selectResult:any){
                     if(err) throw err;
 
-                    const user = result[0]
+                    const user = selectResult[0];
                    
                     const refreshToken = jwt.sign({id : user.id}, process.env.JWT_SECRET_KEY as string, {
                         expiresIn:"30d"
@@ -96,9 +96,9 @@ export async function register(req:Request, res:Response){
 
                     const refreshTokenHash =crypto.createHash("sha256").update(refreshToken).digest("hex")
 
-                    const createSessionSql = "insert into sessions (user.id, refreshTokenHash, ip, userAgent) values (?, ?, ? ,?)"
+                    const createSessionSql = "insert into sessions (userId, refreshTokenHash, ip, userAgent) values (?, ?, ? ,?)"
 
-                    db.query(createSessionSql, [userId,refreshTokenHash, req.ip, req.headers["user-agent"] ], function(err, result){
+                    db.query(createSessionSql, [user.id,refreshTokenHash, req.ip, req.headers["user-agent"] ], function(err){
 
                         if(err) throw err;
                         
