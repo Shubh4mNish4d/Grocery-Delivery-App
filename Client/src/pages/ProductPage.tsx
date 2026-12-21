@@ -24,7 +24,7 @@ const ProductPage = () => {
 
 
     useEffect(()=>{
-        api.get(`/product/${id}`).then(({data})=>{
+        api.get(`/product/detials/${id}`).then(({data})=>{
             setproduct(data.product);
         }).catch((err)=>{
             toast.error(err.response.data.error || err.error || "Fetch product data failed" )

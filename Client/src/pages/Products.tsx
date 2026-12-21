@@ -73,7 +73,7 @@ const Products = () => {
 
 
    useEffect(()=>{
-
+      window.scrollTo(0,0);
       async function getProducts(){
        
         const params = new URLSearchParams();
